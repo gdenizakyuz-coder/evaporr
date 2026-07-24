@@ -443,7 +443,7 @@
             const total = document.querySelectorAll('.option-row').length;
             const selected = document.querySelectorAll('.option-row.selected').length;
             
-            .getElementById('stat-protocols').innerText = `${selected} / ${total}`;
+            document.getElementById('stat-protocols').innerText = `${selected} / ${total}`;
             document.getElementById('stat-water').innerText = `${currentWater.toFixed(1)} Litre`;
             
             document.getElementById('main-content').style.display = 'none';
