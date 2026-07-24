@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evapor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0b0b; color: #f5f5f5;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
+        }
+
+        .app-container {
+            width: 100%; max-width: 420px;
+            background: #121212; border: 1px solid #1a1a1a; border-radius: 24px;
+            padding: 30px 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative; min-height: 550px;
+        }
+
+        /* Giriş Ekranı */
+        #login-screen {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #121212; border-radius: 24px; z-index: 10; padding: 40px; text-align: center;
+        }
+
+        #login-screen h2 { font-size: 24px; font-weight: 300; letter-spacing: 3px; margin-bottom: 8px; }
+        #login-screen p { font-size: 11px; color: #666666; margin-bottom: 24px; text-transform: uppercase; }
+
+        .password-input {
+            width: 100%; background: #161616; border: 1px solid #222222; padding: 16px;
+            border-radius: 12px; color: #ffffff; text-align: center; font-size: 16px;
+            letter-spacing: 2px; margin-bottom: 16px; outline: none; transition: border-color 0.3s;
+        }
+        .password-input:focus { border-color: #ffffff; }
+        .btn-login {
+            width: 100%; background: #ffffff; color: #000000; border: none;
+            padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer;
+        }
+        #error-msg { color: #ff4444; font-size: 12px; margin-top: 12px; display: none; }
+
+        /* Ana İçerik */
+        #main-content { display: none; }
+        header { text-align: center; margin-bottom: 24px; }
+        header h1 { font-size: 28px; font-weight: 300; letter-spacing: 2px; color: #ffffff; margin-bottom: 4px; }
+        header p { font-size: 11px; color: #666666; text-transform: uppercase; letter-spacing: 1.5px; }
+
+        .progress-container { width: 100%; height: 3px; background: #1a1a1a; border-radius: 2px; margin-bottom: 28px; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: #ffffff; transition: width 0.4s ease; }
+
+        .quote-section { background: #161616; border-left: 2px solid #ffffff; padding: 16px; border-radius: 0 12px 12px 0; margin-bottom: 28px; }
+        .quote-section p { font-size: 13px; font-style: italic; color: #aeaeae; line-height: 1.5; }
+        .section-title { font-size: 11px; font-weight: 600; color: #555555; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Su Takibi */
+        .water-section {
+            background: #161616; border: 1px solid #1f1f1f; border-radius: 16px;
+            padding: 20px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .water-info h3 { font-size: 18px; font-weight: 400; margin-bottom: 4px; }
+        .water-info p { font-size: 11px; color: #666666; }
+        .water-buttons { display: flex; gap: 8px; }
+        .btn-water {
+            background: #222222; color: #ffffff; border: 1px solid #2a2a2a;
+            padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-water:hover { background: #ffffff; color: #000000; }
+
+        /* Kategoriler ve Akordeon */
+        .category-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .category-item { background: #161616; border: 1px solid #1f1f1f; border-radius: 14px; overflow: hidden; transition: border-color 0.3s ease; }
+        .category-header { padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+        .category-title { font-size: 14.5px; font-weight: 400; color: #ffffff; }
+        .category-icon { font-size: 11px; color: #666666; transition: transform 0.3s ease; }
+        .category-options { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background: #131313; display: flex; flex-direction: column; }
+        .category-item.active { border-color: #333333; }
+        .category-item.active .category-icon { transform: rotate(180deg); color: #ffffff; }
+
+        /* Seçenek Satırları */
+        .option-row { display: flex; align-items: center; padding: 14px 20px; border-top: 1px solid #1a1a1a; cursor: pointer; transition: background 0.2s ease; position: relative; }
+        .option-row:hover { background: #181818; }
+        .option-checkbox { width: 18px; height: 18px; border: 1px solid #3c3c3c; border-radius: 5px; margin-right: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; flex-shrink: 0; }
+        .option-row.selected .option-checkbox { background: #ffffff; border-color: #ffffff; }
+        .option-row.selected .option-checkbox::after { content: "✓"; color: #000000; font-size: 11px; font-weight: bold; }
+        .option-text { font-size: 13px; color: #aaaaaa; transition: color 0.2s ease; padding-right: 24px; }
+        .option-row.selected .option-text { text-decoration: line-through; color: #444444; }
+
+        /* Şahsi Protokol Silme Butonu */
+        .btn-delete-custom {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            background: transparent; border: none; color: #555555; font-size: 16px;
+            cursor: pointer; padding: 4px; transition: color 0.2s; z-index: 5;
+        }
+        .btn-delete-custom:hover { color: #ff4444; }
+
+        /* ÖZEL PROTOKOL EKLEME ALANI */
+        .custom-protocol-area {
+            background: #161616; border: 1px solid #1f1f1f; border-radius: 16px;
+            padding: 16px; margin-bottom: 32px; display: flex; gap: 10px;
+        }
+        .custom-input {
+            flex: 1; background: #111111; border: 1px solid #222222; border-radius: 10px;
+            padding: 12px; color: #ffffff; font-size: 13px; outline: none;
+        }
+        .custom-input:focus { border-color: #444444; }
+        .btn-add-custom {
+            background: #222222; color: #ffffff; border: 1px solid #333333;
+            padding: 0 16px; border-radius: 10px; font-size: 13px; cursor: pointer; transition: all 0.2;
+        }
+        .btn-add-custom:hover { background: #ffffff; color: #000000; }
+
+        .btn-finish { width: 100%; background: #ffffff; color: #000000; border: none; padding: 16px; border-radius: 14px; font-size: 14px; font-weight: 500; letter-spacing: 0.5px; cursor: pointer; transition: all 0.2s ease; }
+        .btn-finish:hover { background: #e5e5e5; }
+
+        /* Başarı Ekranı */
+        #success-screen { display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px 10px; animation: fadeIn 0.5s ease forwards; }
+        #success-screen h2 { font-size: 24px; font-weight: 300; margin-bottom: 16px; color: #ffffff; }
+        #success-screen p { font-size: 13.5px; color: #8c8c8c; line-height: 1.6; margin-bottom: 30px; }
+        .success-stats { background: #161616; border: 1px solid #1f1f1f; border-radius: 16px; padding: 20px; width: 100%; margin-bottom: 30px; }
+        .stat-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 13.5px; color: #aeaeae; border-bottom: 1px solid #222222; }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-value { color: #ffffff; font-weight: 500; }
+        .btn-reset-day { background: #161616; border: 1px solid #222222; color: #666666; padding: 12px 24px; border-radius: 10px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .btn-reset-day:hover { color: #ffffff; border-color: #444444; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+        .btn-buy {
+            width: 100%; display: block; margin-top: 14px; padding: 14px; border-radius: 12px;
+            text-align: center; text-decoration: none; background: linear-gradient(135deg, #D4AF37, #F7E27A);
+            color: #111; font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. ŞİFRE EKRANI -->
+        <div id="login-screen">
+            <h2>EVAPOR</h2>
+            <p>Protokol Erişim Kapısı</p>
+            <input type="password" id="pass-input" class="password-input" placeholder="Şifreyi Girin" onkeydown="handleLoginKeyPress(event)">
+            <button class="btn-login" onclick="checkPassword()">Giriş Yap</button>
+            <a href="https://www.shopier.com/evapor/49285200" class="btn-buy" target="_blank" rel="noopener noreferrer">👑 EVAPOR PRO'YU SATIN AL</a>
+            <div id="error-msg">Hatalı şifre.</div>
+        </div>
+
+        <!-- 2. ANA UYGULAMA -->
+        <div id="main-content">
+            <header>
+                <h1>EVAPOR</h1>
+                <p>Dinamik Protokol Yönetimi</p>
+            </header>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="app-progress"></div>
+            </div>
+
+            <div class="quote-section">
+                <p id="daily-quote">"Odaklanma, tüm yeteneklerin çarpanıdır."</p>
+            </div>
+
+            <!-- Su Bölümü -->
+            <div class="section-title">Sıvı Tüketimi</div>
+            <div class="water-section">
+                <div class="water-info">
+                    <h3 id="water-count">0.0 Litre</h3>
+                    <p>Günlük Hedef: 3.0L</p>
+                </div>
+                <div class="water-buttons">
+                    <button class="btn-water" onclick="addWater(0.5)">+0.5L</button>
+                    <button class="btn-water" onclick="resetWater()">Sıfırla</button>
+                </div>
+            </div>
+
+            <!-- Protokol Kategorileri -->
+            <div class="section-title">Protokol Havuzu</div>
+            <div class="category-container">
+                
+                <div class="category-item">
+                    <div class="category-header" onclick="toggleCategory(this)">
+                        <span class="category-title">Zihinsel Gelişim & Kültür</span>
+                        <span class="category-icon">▼</span>
+                    </div>
+                    <div class="category-options">
+                        <div class="option-row" data-id="zihinsel-1" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">20 Dakika Kitap / Makale Okuma</span></div>
+                        <div class="option-row" data-id="zihinsel-2" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">15 Dakika Piyano / Enstrüman Pratiği</span></div>
+                        <div class="option-row" data-id="zihinsel-3" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Günlük Günlük (Journaling) Yazımı</span></div>
+                        <div class="option-row" data-id="zihinsel-4" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Yabancı Dil / Kelime Pratiği</span></div>
+                    </div>
+                </div>
+
+                <div class="category-item">
+                    <div class="category-header" onclick="toggleCategory(this)">
+                        <span class="category-title">Stratejik Çalışma & İş</span>
+                        <span class="category-icon">▼</span>
+                    </div>
+                    <div class="category-options">
+                        <div class="option-row" data-id="is-1" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">60 Dakika Kesintisiz Blok Çalışma (Deep Work)</span></div>
+                        <div class="option-row" data-id="is-2" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Akademik / Teknik Tez ve Proje Analizi</span></div>
+                        <div class="option-row" data-id="is-3" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Masaüstü, Ajanda ve E-Posta Arşivi Temizliği</span></div>
+                        <div class="option-row" data-id="is-4" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Gelecek Haftanın Stratejik Yol Haritası</span></div>
+                    </div>
+                </div>
+
+                <div class="category-item">
+                    <div class="category-header" onclick="toggleCategory(this)">
+                        <span class="category-title">Fiziksel Performans & Stil</span>
+                        <span class="category-icon">▼</span>
+                    </div>
+                    <div class="category-options">
+                        <div class="option-row" data-id="fiziksel-1" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">45 Dakika Kardiyo, Bisiklet veya Yürüyüş</span></div>
+                        <div class="option-row" data-id="fiziksel-2" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Duruş ve Esnetme (Stretching) Seansı</span></div>
+                        <div class="option-row" data-id="fiziksel-3" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Sıfır Rafine Şeker & İşlenmiş Gıda Protokolü</span></div>
+                        <div class="option-row" data-id="fiziksel-4" onclick="toggleOption(this)"><div class="option-checkbox"></div><span class="option-text">Minimalist Gardırop ve Kişisel Düzen</span></div>
+                    </div>
+                </div>
+
+                <!-- KULLANICININ KENDİ EKLEDİKLERİ BURAYA GELECEK -->
+                <div class="category-item" id="custom-category-item" style="display:none;">
+                    <div class="category-header" onclick="toggleCategory(this)">
+                        <span class="category-title">Şahsi Protokolleriniz</span>
+                        <span class="category-icon">▼</span>
+                    </div>
+                    <div class="category-options" id="custom-options-container">
+                        <!-- JS ile dolacak -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ÖZEL GÖREV EKLEME ALANI -->
+            <div class="section-title">Kendi Protokolünü Dahil Et</div>
+            <div class="custom-protocol-area">
+                <input type="text" id="custom-input-field" class="custom-input" placeholder="Örn: 30 dk Archery / Golf antrenmanı..." onkeydown="handleCustomKeyPress(event)">
+                <button class="btn-add-custom" onclick="addCustomProtocol()">Ekle</button>
+            </div>
+
+            <button class="btn-finish" onclick="finishDay()">Günü Bitir</button>
+        </div>
+
+        <!-- 3. BAŞARI EKRANI -->
+        <div id="success-screen">
+            <h2>Günü Bitirdiniz.</h2>
+            <p>Kendine kattıkların ve gösterdiğin disiplin için teşekkür et. Yarın yeni bir sayfa açılacak.</p>
+            
+            <div class="success-stats">
+                <div class="stat-row"><span>Tamamlanan Görev</span><span class="stat-value" id="stat-protocols">0 / 0</span></div>
+                <div class="stat-row"><span>Tüketilen Sıvı</span><span class="stat-value" id="stat-water">0.0 Litre</span></div>
+            </div>
+            <button class="btn-reset-day" onclick="resetDayForTomorrow()">Yeni Güne Başla</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentWater = 0.0;
+        let customProtocols = []; 
+        let selectedOptionIds = [];
+
+        window.onload = function() {
+            const quotes = [
+                "\"Odaklanma, tüm yeteneklerin çarpanıdır.\"",
+                "\"Disiplin, hedefler ile başarı arasındaki köprüdür.\"",
+                "\"Küçük adımlar, büyük mesafeler yaratır.\"",
+                "\"Sadelik, en yüksek gelişmişlik düzeyidir.\""
+            ];
+            document.getElementById('daily-quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+
+            if(localStorage.getItem('evapor_water')) {
+                currentWater = parseFloat(localStorage.getItem('evapor_water'));
+                document.getElementById('water-count').innerText = currentWater.toFixed(1) + " Litre";
+            }
+
+            if(localStorage.getItem('evapor_customs')) {
+                customProtocols = JSON.parse(localStorage.getItem('evapor_customs'));
+                if (customProtocols.length > 0 && typeof customProtocols[0] === 'string') {
+                    customProtocols = customProtocols.map((text, idx) => ({ id: 'custom-' + Date.now() + '-' + idx, text: text }));
+                    localStorage.setItem('evapor_customs', JSON.stringify(customProtocols));
+                }
+                renderCustomProtocols();
+            }
+
+            if(localStorage.getItem('evapor_selected')) {
+                selectedOptionIds = JSON.parse(localStorage.getItem('evapor_selected'));
+                restoreSelectedStates();
+            }
+
+            updateProgress();
+        };
+
+        function handleLoginKeyPress(event) {
+            if (event.key === "Enter") {
+                checkPassword();
+            }
+        }
+
+        function checkPassword() {
+            if (document.getElementById('pass-input').value === 'evapor2026') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+                setTimeout(() => { document.getElementById('error-msg').style.display = 'none'; }, 2000);
+            }
+        }
+
+        function addWater(amount) {
+            currentWater += amount;
+            document.getElementById('water-count').innerText = currentWater.toFixed(1) + " Litre";
+            localStorage.setItem('evapor_water', currentWater);
+        }
+        function resetWater() {
+            currentWater = 0.0;
+            document.getElementById('water-count').innerText = "0.0 Litre";
+            localStorage.setItem('evapor_water', currentWater);
+        }
+
+        function toggleCategory(headerElement) {
+            const item = headerElement.parentElement;
+            const options = item.querySelector('.category-options');
+            if (!item.classList.contains('active')) {
+                item.classList.add('active');
+                options.style.maxHeight = options.scrollHeight + "px";
+            } else {
+                item.classList.remove('active');
+                options.style.maxHeight = null;
+            }
+        }
+
+        function toggleOption(optionElement) {
+            const optionId = optionElement.getAttribute('data-id');
+            optionElement.classList.toggle('selected');
+
+            if (optionElement.classList.contains('selected')) {
+                if (!selectedOptionIds.includes(optionId)) {
+                    selectedOptionIds.push(optionId);
+                }
+            } else {
+                selectedOptionIds = selectedOptionIds.filter(id => id !== optionId);
+            }
+            localStorage.setItem('evapor_selected', JSON.stringify(selectedOptionIds));
+            updateProgress();
+        }
+
+        function restoreSelectedStates() {
+            document.querySelectorAll('.option-row').forEach(row => {
+                const id = row.getAttribute('data-id');
+                if (selectedOptionIds.includes(id)) {
+                    row.classList.add('selected');
+                }
+            });
+        }
+
+        function handleCustomKeyPress(event) {
+            if (event.key === "Enter") {
+                addCustomProtocol();
+            }
+        }
+
+        function addCustomProtocol() {
+            const input = document.getElementById('custom-input-field');
+            const text = input.value.trim();
+            if(text === "") return;
+
+            const newId = 'custom-' + Date.now();
+            customProtocols.push({ id: newId, text: text });
+            localStorage.setItem('evapor_customs', JSON.stringify(customProtocols));
+            
+            renderCustomProtocols();
+            input.value = "";
+            updateProgress();
+        }
+
+        function deleteCustomProtocol(id, event) {
+            event.stopPropagation();
+
+            customProtocols = customProtocols.filter(p => p.id !== id);
+            localStorage.setItem('evapor_customs', JSON.stringify(customProtocols));
+
+            selectedOptionIds = selectedOptionIds.filter(optId => optId !== id);
+            localStorage.setItem('evapor_selected', JSON.stringify(selectedOptionIds));
+
+            renderCustomProtocols();
+            updateProgress();
+        }
+
+        function renderCustomProtocols() {
+            const container = document.getElementById('custom-options-container');
+            const wrapper = document.getElementById('custom-category-item');
+            
+            if(customProtocols.length === 0) {
+                wrapper.style.display = 'none';
+                return;
+            }
+
+            wrapper.style.display = 'block';
+            container.innerHTML = "";
+
+            customProtocols.forEach((proto) => {
+                const row = document.createElement('div');
+                row.className = "option-row";
+                row.setAttribute('data-id', proto.id);
+                row.onclick = function() { toggleOption(this); };
+                
+                if (selectedOptionIds.includes(proto.id)) {
+                    row.classList.add('selected');
+                }
+
+                row.innerHTML = `
+                    <div class="option-checkbox"></div>
+                    <span class="option-text">${proto.text}</span>
+                    <button class="btn-delete-custom" onclick="deleteCustomProtocol('${proto.id}', event)">×</button>
+                `;
+                container.appendChild(row);
+            });
+
+            if(wrapper.classList.contains('active')) {
+                container.style.maxHeight = container.scrollHeight + "px";
+            }
+        }
+
+        function updateProgress() {
+            const total = document.querySelectorAll('.option-row').length;
+            const selected = document.querySelectorAll('.option-row.selected').length;
+            const percentage = total > 0 ? (selected / total) * 100 : 0;
+            document.getElementById('app-progress').style.width = percentage + "%";
+        }
+
+        function finishDay() {
+            const total = document.querySelectorAll('.option-row').length;
+            const selected = document.querySelectorAll('.option-row.selected').length;
+            
+            .getElementById('stat-protocols').innerText = `${selected} / ${total}`;
+            document.getElementById('stat-water').innerText = `${currentWater.toFixed(1)} Litre`;
+            
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'flex';
+        }
+
+        function resetDayForTomorrow() {
+            resetWater();
+            selectedOptionIds = [];
+            localStorage.setItem('evapor_selected', JSON.stringify(selectedOptionIds));
+
+            document.querySelectorAll('.option-row').forEach(row => row.classList.remove('selected'));
+            updateProgress();
+            document.getElementById('success-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
